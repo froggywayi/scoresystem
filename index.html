@@ -53,8 +53,82 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
+  <!-- ==================== GOOGLE ACCOUNT LOGIN GATE ==================== -->
+  <section id="view-login" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-blue-50/50 to-indigo-100/60">
+    <div class="w-full max-w-md bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden">
+      <div class="px-7 py-7 bg-gradient-to-r from-blue-900 to-indigo-800 text-white text-center">
+        <div class="w-14 h-14 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center mx-auto mb-3 shadow-sm">
+          <i data-lucide="clipboard-check" class="w-7 h-7 text-white"></i>
+        </div>
+        <h1 class="text-xl font-bold tracking-tight">學生作品評分系統評台</h1>
+        <p class="text-xs text-blue-100 mt-1.5">請以 Google 帳戶登入，系統會自動儲存你的評分紀錄，下次登入即可隨時查閱及續評</p>
+      </div>
+
+      <div class="p-7 space-y-5">
+        <!-- Real Google Sign-In Button -->
+        <button type="button" id="btn-google-login" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-200 hover:border-blue-500 text-slate-800 font-bold text-sm flex items-center justify-center gap-3 shadow-sm transition">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+          </svg>
+          <span>使用 Google 帳戶登入</span>
+        </button>
+
+        <!-- OAuth Client ID Setup Bar -->
+        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="oauth-status-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+            <span id="oauth-status-text" class="text-slate-600 truncate">尚未設定 Google Client ID</span>
+          </div>
+          <button type="button" id="btn-open-oauth-modal" class="text-blue-700 hover:text-blue-900 font-bold shrink-0 ml-2 underline underline-offset-2">
+            登入設定
+          </button>
+        </div>
+
+        <div class="relative flex items-center py-1">
+          <div class="flex-grow border-t border-slate-200"></div>
+          <span class="shrink mx-3 text-[11px] font-semibold text-slate-400">或輸入教師 Google 電郵快速登入／體驗</span>
+          <div class="flex-grow border-t border-slate-200"></div>
+        </div>
+
+        <!-- Quick Email Login Form (for immediate testing & local per-account records) -->
+        <div class="space-y-2.5">
+          <div class="flex gap-2">
+            <input id="input-quick-email" type="email" placeholder="輸入你的 Google 電郵，例如 teacher@gmail.com" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-xs" />
+            <button type="button" id="btn-quick-email-login" class="px-4 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold shrink-0 transition">
+              登入
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button type="button" data-demo-login="chan@school.edu.hk" data-demo-name="陳老師 (Ms. Chan)" class="p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 text-left transition flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-800 font-bold text-xs flex items-center justify-center shrink-0">陳</div>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-800 truncate">陳老師 (Ms. Chan)</p>
+                <p class="text-[11px] text-slate-500 truncate">含 3A 百趣魚燈示範</p>
+              </div>
+            </button>
+            <button type="button" data-demo-login="wong@school.edu.hk" data-demo-name="黃老師 (Mr. Wong)" class="p-3 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 text-left transition flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-800 font-bold text-xs flex items-center justify-center shrink-0">黃</div>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-800 truncate">黃老師 (Mr. Wong)</p>
+                <p class="text-[11px] text-slate-500 truncate">獨立空白教師紀錄</p>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-slate-400 text-center leading-relaxed">
+          每個帳戶的評分紀錄會自動獨立儲存，下次使用相同帳戶登入即可查閱或繼續評分。
+        </p>
+      </div>
+    </div>
+  </section>
+
   <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+  <header id="app-header" class="hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-10 h-10 rounded-xl bg-blue-900 text-white flex items-center justify-center shrink-0 shadow-sm">
@@ -89,11 +163,26 @@
           <span>下載成績表</span>
         </button>
       </nav>
+
+      <!-- Signed-in Teacher Account Pill -->
+      <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
+        <div class="flex items-center gap-2">
+          <div id="header-user-avatar" class="w-8 h-8 rounded-full bg-blue-100 text-blue-900 font-bold text-xs flex items-center justify-center overflow-hidden shrink-0">陳</div>
+          <div class="hidden md:block leading-tight max-w-[150px]">
+            <p id="header-user-name" class="text-xs font-bold text-slate-800 truncate">教師名稱</p>
+            <p id="header-user-email" class="text-[10px] text-slate-500 truncate">teacher@school.edu.hk</p>
+          </div>
+        </div>
+        <button type="button" id="btn-logout" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-600 text-xs font-semibold flex items-center gap-1 transition" title="登出或切換教師帳戶">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">切換帳戶</span>
+        </button>
+      </div>
     </div>
   </header>
 
   <!-- Main Workspace -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+  <main id="app-main" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
 
     <!-- ==================== STEP 1: SETUP & IMPORT ==================== -->
     <section id="view-setup" class="space-y-6">
@@ -262,14 +351,28 @@
         </div>
       </div>
 
-      <!-- Saved Projects Directory -->
+      <!-- Saved Projects / Historical Records Directory -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
-            <i data-lucide="archive" class="w-4 h-4 text-blue-700"></i>
-            已建立的評分項目紀錄（點擊快速進入）
-          </h3>
-          <span id="saved-projects-count" class="text-xs text-slate-500">0 個項目</span>
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="history" class="w-4 h-4 text-blue-700"></i>
+              我的歷史評分紀錄（已自動儲存於目前登入帳戶）
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">下次使用同一 Google 帳戶登入時，可於此查閱先前的班別評分、修改分數或重新下載成績表。</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="saved-projects-count" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 個紀錄</span>
+            <button type="button" id="btn-backup-records" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1 transition" title="將本帳戶所有紀錄備份為檔案，方便跨電腦還原">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              匯出備份
+            </button>
+            <label for="input-restore-records" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1 cursor-pointer transition" title="匯入先前備份的個人紀錄檔">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              還原備份
+              <input id="input-restore-records" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
         </div>
         <div id="saved-projects-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <!-- Dynamically populated -->
@@ -429,7 +532,7 @@
 
           <!-- Extra Teacher Comment -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
-            <div class="flex items-center justify-between flex-wrap gap-2">C
+            <div class="flex items-center justify-between flex-wrap gap-2">
               <label for="input-extra-comment" class="text-sm font-bold text-slate-800 flex items-center gap-2">
                 <i data-lucide="message-square-plus" class="w-4 h-4 text-blue-700"></i>
                 額外評語（選填）
@@ -581,12 +684,46 @@
     <img id="lightbox-img" src="" alt="放大作品" class="max-w-[95vw] max-h-[90vh] object-contain rounded-lg shadow-2xl" />
   </div>
 
+  <!-- Google OAuth Client ID Setup Modal -->
+  <div id="modal-oauth-config" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="key-round" class="w-4 h-4 text-blue-700"></i>
+          Google 帳戶登入設定 (OAuth Client ID)
+        </h3>
+        <button type="button" id="btn-close-oauth-modal" class="p-1 rounded-lg hover:bg-slate-200 text-slate-500 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-xs text-slate-600">
+        <p class="leading-relaxed">
+          發佈至 GitHub Pages 後，於 <strong class="text-slate-800">Google Cloud Console</strong> 建立 OAuth 2.0 用戶端 ID（Web 應用程式）並貼於下方，即可啟用正式 Google 帳戶登入視窗（僅需基本電郵及姓名識別，無需額外 API）。
+        </p>
+        <div>
+          <label for="input-oauth-client-id" class="block text-xs font-bold text-slate-700 mb-1">Google OAuth 2.0 Client ID</label>
+          <input id="input-oauth-client-id" type="text" placeholder="例如：1234567890-abcdefg.apps.googleusercontent.com" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-xs font-mono" />
+        </div>
+        <div class="p-3 rounded-xl bg-blue-50 border border-blue-100 space-y-1">
+          <p class="font-bold text-blue-900">已授權的 JavaScript 來源（請填入 Google Cloud Console）：</p>
+          <p id="oauth-current-origin" class="font-mono text-[11px] text-blue-800 break-all"></p>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="btn-clear-oauth-client-id" class="px-3 py-2 rounded-lg text-slate-500 hover:bg-slate-100 font-semibold transition">清除</button>
+          <button type="button" id="btn-save-oauth-client-id" class="px-4 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold transition">儲存設定</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
     (() => {
-      const STORAGE_KEY = 'hk_artwork_grading_platform_v2';
+      const STORAGE_PREFIX = 'hk_artwork_grading_records_v4_';
+      const OAUTH_CLIENT_KEY = 'hk_artwork_grading_oauth_client_id';
+      const GOOGLE_SCOPES = 'openid email profile';
 
       // Default Demo Images (inlined as base64 in build step)
       const DEMO_ARTWORKS = [
@@ -724,13 +861,15 @@
 
       // Application State
       let state = {
+        user: null, // { email, name, picture, mode: 'google' | 'quick' | 'demo' }
+        oauthClientId: '',
         projects: {},
         activeProjectId: null,
         activeView: 'setup', // 'setup' | 'queue' | 'grade' | 'export'
         activeStudentId: null,
         queueFilter: 'all',
         queueSearch: '',
-        exportFormat: 'png', // 'png' | 'html'
+        exportFormat: 'png', // 'png' | 'html' | 'xlsx'
         exportSelectedIds: [],
         draftRubric: null,
         draftStudents: [],
@@ -786,21 +925,33 @@
         }, 3000);
       }
 
+      function getTeacherStorageKey() {
+        const email = (state.user && state.user.email) ? state.user.email.toLowerCase().trim() : 'guest';
+        return `${STORAGE_PREFIX}${email}`;
+      }
+
       function saveToStorage() {
+        if (!state.user) return;
         try {
           const payload = {
+            email: state.user.email,
+            name: state.user.name,
+            updatedAt: new Date().toISOString(),
             projects: state.projects,
             activeProjectId: state.activeProjectId
           };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          localStorage.setItem(getTeacherStorageKey(), JSON.stringify(payload));
         } catch (err) {
-          // Quota exceeded or sandbox restriction - keep working in memory
+          // Storage quota exceeded - keep in memory
         }
       }
 
       function loadFromStorage() {
+        state.projects = {};
+        state.activeProjectId = null;
+        if (!state.user) return false;
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(getTeacherStorageKey());
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && parsed.projects && Object.keys(parsed.projects).length > 0) {
@@ -809,10 +960,30 @@
               return true;
             }
           }
-        } catch (err) {
-          // Ignore storage read errors
-        }
+        } catch (err) {}
         return false;
+      }
+
+      function loadOAuthClientId() {
+        try {
+          state.oauthClientId = localStorage.getItem(OAUTH_CLIENT_KEY) || '';
+        } catch (err) {
+          state.oauthClientId = '';
+        }
+        updateOAuthStatusUI();
+      }
+
+      function updateOAuthStatusUI() {
+        const dot = document.getElementById('oauth-status-dot');
+        const txt = document.getElementById('oauth-status-text');
+        if (!dot || !txt) return;
+        if (state.oauthClientId) {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
+          txt.textContent = '已設定 Google Client ID（可正式登入）';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+          txt.textContent = '尚未設定 Google Client ID（可按右側設定或用下方電郵登入）';
+        }
       }
 
       function createDemoProject() {
@@ -968,6 +1139,169 @@
         return trimmed;
       }
 
+      // ==================== GOOGLE LOGIN & RECORD BACKUP ====================
+      function loadGisScript() {
+        return new Promise((resolve, reject) => {
+          if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+            resolve();
+            return;
+          }
+          const script = document.createElement('script');
+          script.src = 'https://accounts.google.com/gsi/client';
+          script.async = true;
+          script.defer = true;
+          script.onload = () => resolve();
+          script.onerror = () => reject(new Error('無法載入 Google 登入元件'));
+          document.head.appendChild(script);
+        });
+      }
+
+      async function startGoogleOAuthLogin() {
+        if (!state.oauthClientId) {
+          openOAuthConfigModal();
+          showToast('請先輸入你的 Google Cloud OAuth Client ID，或使用下方電郵／示範帳戶登入', 'info');
+          return;
+        }
+        try {
+          await loadGisScript();
+          const tokenClient = window.google.accounts.oauth2.initTokenClient({
+            client_id: state.oauthClientId,
+            scope: GOOGLE_SCOPES,
+            callback: async (tokenResponse) => {
+              if (tokenResponse.error) {
+                showToast('Google 登入已取消或授權失敗', 'error');
+                return;
+              }
+              try {
+                const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                  headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
+                });
+                const profile = await res.json();
+                completeTeacherLogin({
+                  email: profile.email || 'teacher@google.com',
+                  name: profile.name || profile.email || 'Google 教師',
+                  picture: profile.picture || '',
+                  mode: 'google'
+                });
+              } catch (err) {
+                showToast('讀取 Google 帳戶資料失敗，請重試', 'error');
+              }
+            }
+          });
+          tokenClient.requestAccessToken({ prompt: 'select_account' });
+        } catch (err) {
+          showToast('未能啟動 Google 登入，請先使用下方電郵或示範教師帳戶登入', 'error');
+        }
+      }
+
+      function completeTeacherLogin(userObj) {
+        state.user = userObj;
+        state.draftRubric = null;
+        state.draftStudents = [];
+        state.exportSelectedIds = [];
+        state.activeStudentId = null;
+
+        const hadSaved = loadFromStorage();
+        if (!hadSaved && userObj.mode === 'demo' && userObj.email === 'chan@school.edu.hk') {
+          createDemoProject();
+        }
+
+        document.getElementById('view-login').classList.add('hidden');
+        document.getElementById('app-header').classList.remove('hidden');
+        document.getElementById('app-main').classList.remove('hidden');
+
+        // Reset Step 1 fields cleanly for the logged-in user
+        document.getElementById('input-topic-code').value = '';
+        document.getElementById('input-class-name').value = '';
+        document.getElementById('input-topic-title').value = '';
+        document.getElementById('input-google-link').value = '';
+
+        renderUserChip();
+        switchView('setup');
+
+        const savedCount = Object.keys(state.projects).length;
+        if (hadSaved && savedCount > 0) {
+          showToast(`歡迎回來，${userObj.name}！已載入你先前的 ${savedCount} 份評分紀錄`, 'success');
+        } else {
+          showToast(`歡迎，${userObj.name}！`, 'success');
+        }
+      }
+
+      function logoutTeacher() {
+        saveToStorage();
+        state.user = null;
+        state.projects = {};
+        state.activeProjectId = null;
+        document.getElementById('app-header').classList.add('hidden');
+        document.getElementById('app-main').classList.add('hidden');
+        document.getElementById('view-login').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+        showToast('已安全儲存並登出帳戶', 'info');
+      }
+
+      function renderUserChip() {
+        if (!state.user) return;
+        const avatarEl = document.getElementById('header-user-avatar');
+        const nameEl = document.getElementById('header-user-name');
+        const emailEl = document.getElementById('header-user-email');
+        nameEl.textContent = state.user.name;
+        emailEl.textContent = state.user.email;
+        if (state.user.picture) {
+          avatarEl.innerHTML = `<img src="${escapeHtml(state.user.picture)}" alt="" class="w-full h-full object-cover" />`;
+        } else {
+          avatarEl.textContent = (state.user.name || '師').charAt(0);
+        }
+      }
+
+      function openOAuthConfigModal() {
+        document.getElementById('input-oauth-client-id').value = state.oauthClientId || '';
+        const originText = window.location.origin && window.location.origin !== 'null'
+          ? window.location.origin
+          : 'https://你的GitHub用戶名.github.io';
+        document.getElementById('oauth-current-origin').textContent = originText;
+        document.getElementById('modal-oauth-config').classList.remove('hidden');
+      }
+
+      function exportAccountBackupJson() {
+        if (!state.user) return;
+        const payload = {
+          version: 4,
+          exportedAt: new Date().toISOString(),
+          email: state.user.email,
+          name: state.user.name,
+          projects: state.projects
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const safeEmail = state.user.email.replace(/[^a-zA-Z0-9._-]/g, '_');
+        triggerBlobDownload(blob, `評分紀錄備份_${safeEmail}.json`);
+        showToast('已匯出本帳戶的評分紀錄備份檔 (.json)', 'success');
+      }
+
+      function importAccountBackupJson(file) {
+        if (!file || !state.user) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (!parsed || !parsed.projects || typeof parsed.projects !== 'object') {
+              showToast('備份檔格式不正確', 'error');
+              return;
+            }
+            state.projects = { ...state.projects, ...parsed.projects };
+            if (!state.activeProjectId) {
+              state.activeProjectId = Object.keys(state.projects)[0] || null;
+            }
+            saveToStorage();
+            renderSetupView();
+            renderHeader();
+            showToast(`已成功還原 ${Object.keys(parsed.projects).length} 個評分紀錄！`, 'success');
+          } catch (err) {
+            showToast('無法讀取備份檔，請確認檔案為系統匯出的 .json 檔', 'error');
+          }
+        };
+        reader.readAsText(file);
+      }
+
       // ==================== VIEW SWITCHING ====================
       function switchView(viewName) {
         const project = getActiveProject();
@@ -1106,17 +1440,23 @@
 
       function renderSavedProjectsGrid() {
         const grid = document.getElementById('saved-projects-grid');
-        const list = Object.values(state.projects);
-        document.getElementById('saved-projects-count').textContent = `${list.length} 個項目`;
+        const list = Object.values(state.projects).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+        document.getElementById('saved-projects-count').textContent = `${list.length} 個紀錄`;
 
         if (!list.length) {
-          grid.innerHTML = '<div class="col-span-full text-center py-8 text-sm text-slate-400">暫未有已儲存的評分項目</div>';
+          grid.innerHTML = '<div class="col-span-full text-center py-8 text-sm text-slate-400">此帳戶暫未有評分紀錄。請於上方建立新作品主題，或點選右上角載入示範班別。</div>';
           return;
         }
 
         grid.innerHTML = list.map(proj => {
           const total = proj.students.length;
-          const graded = proj.students.filter(s => s.status === 'graded').length;
+          const gradedList = proj.students.filter(s => s.status === 'graded');
+          const graded = gradedList.length;
+          const maxScore = getRubricMaxScore(proj.rubric);
+          const avgText = graded > 0
+            ? `平均 ${(gradedList.reduce((sum, s) => sum + calculateStudentTotal(proj, s), 0) / graded).toFixed(1)}/${maxScore}`
+            : `滿分 ${maxScore} 分`;
+          const updatedStr = proj.updatedAt ? new Date(proj.updatedAt).toLocaleString('zh-HK', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
           const pct = total ? Math.round((graded / total) * 100) : 0;
           const isCurrent = proj.id === state.activeProjectId;
           return `
@@ -1130,15 +1470,22 @@
                   <span class="text-[11px] font-semibold ${graded === total && total > 0 ? 'text-emerald-600' : 'text-amber-600'}">${graded}/${total} 已評</span>
                 </div>
                 <p class="text-sm font-bold text-slate-800 mt-2 truncate">${escapeHtml(proj.topicTitle || '未命名作品主題')}</p>
+                <div class="flex items-center justify-between text-[11px] text-slate-500 mt-1">
+                  <span>${escapeHtml(avgText)}</span>
+                  <span>${updatedStr ? `更新於 ${escapeHtml(updatedStr)}` : ''}</span>
+                </div>
                 <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mt-2">
                   <div class="h-full bg-emerald-500 rounded-full" style="width:${pct}%"></div>
                 </div>
               </div>
-              <div class="flex items-center justify-between gap-2 pt-1">
+              <div class="flex items-center justify-between gap-1.5 pt-1">
                 <button type="button" data-open-project="${escapeHtml(proj.id)}" class="flex-1 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold transition">
-                  進入評分清單
+                  查閱／繼續評分
                 </button>
-                <button type="button" data-delete-project="${escapeHtml(proj.id)}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="刪除此項目">
+                <button type="button" data-export-project="${escapeHtml(proj.id)}" class="px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition" title="查看及下載成績表">
+                  成績表
+                </button>
+                <button type="button" data-delete-project="${escapeHtml(proj.id)}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="刪除此紀錄">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
               </div>
@@ -2180,6 +2527,61 @@
 
       // ==================== EVENT BINDINGS ====================
       function bindEvents() {
+        // Login, OAuth & Account Backup Events
+        document.getElementById('btn-google-login').addEventListener('click', startGoogleOAuthLogin);
+        document.getElementById('btn-open-oauth-modal').addEventListener('click', openOAuthConfigModal);
+        document.getElementById('btn-close-oauth-modal').addEventListener('click', () => {
+          document.getElementById('modal-oauth-config').classList.add('hidden');
+        });
+        document.getElementById('btn-save-oauth-client-id').addEventListener('click', () => {
+          const val = document.getElementById('input-oauth-client-id').value.trim();
+          state.oauthClientId = val;
+          try { localStorage.setItem(OAUTH_CLIENT_KEY, val); } catch (e) {}
+          updateOAuthStatusUI();
+          document.getElementById('modal-oauth-config').classList.add('hidden');
+          showToast(val ? '已儲存 Google OAuth Client ID' : '已清除 Client ID', 'success');
+        });
+        document.getElementById('btn-clear-oauth-client-id').addEventListener('click', () => {
+          document.getElementById('input-oauth-client-id').value = '';
+        });
+
+        document.getElementById('btn-quick-email-login').addEventListener('click', () => {
+          const email = document.getElementById('input-quick-email').value.trim().toLowerCase();
+          if (!email || !email.includes('@')) {
+            showToast('請輸入有效的 Google 電郵地址', 'error');
+            return;
+          }
+          const namePart = email.split('@')[0];
+          completeTeacherLogin({
+            email,
+            name: namePart,
+            picture: '',
+            mode: 'quick'
+          });
+        });
+
+        document.getElementById('input-quick-email').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') document.getElementById('btn-quick-email-login').click();
+        });
+
+        document.querySelectorAll('[data-demo-login]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            completeTeacherLogin({
+              email: btn.dataset.demoLogin,
+              name: btn.dataset.demoName,
+              picture: '',
+              mode: 'demo'
+            });
+          });
+        });
+
+        document.getElementById('btn-logout').addEventListener('click', logoutTeacher);
+        document.getElementById('btn-backup-records').addEventListener('click', exportAccountBackupJson);
+        document.getElementById('input-restore-records').addEventListener('change', (e) => {
+          importAccountBackupJson(e.target.files[0]);
+          e.target.value = '';
+        });
+
         // Header step nav
         document.querySelectorAll('[data-nav]').forEach(btn => {
           btn.addEventListener('click', () => switchView(btn.dataset.nav));
@@ -2351,6 +2753,14 @@
             state.exportSelectedIds = [];
             saveToStorage();
             switchView('queue');
+            return;
+          }
+          const expBtn = e.target.closest('[data-export-project]');
+          if (expBtn) {
+            state.activeProjectId = expBtn.dataset.exportProject;
+            state.exportSelectedIds = [];
+            saveToStorage();
+            switchView('export');
             return;
           }
           const delBtn = e.target.closest('[data-delete-project]');
@@ -2561,6 +2971,7 @@
           if (!stu) return false;
           stu.status = 'graded';
           stu.gradedAt = new Date().toISOString();
+          project.updatedAt = new Date().toISOString();
           saveToStorage();
           renderHeader();
           return true;
@@ -2659,12 +3070,12 @@
 
       // ==================== INIT ====================
       function init() {
-        const hadSaved = loadFromStorage();
-        if (!hadSaved) {
-          createDemoProject();
-        }
+        loadOAuthClientId();
         bindEvents();
-        switchView('setup');
+        document.getElementById('view-login').classList.remove('hidden');
+        document.getElementById('app-header').classList.add('hidden');
+        document.getElementById('app-main').classList.add('hidden');
+        if (window.lucide) lucide.createIcons();
       }
 
       window.addEventListener('DOMContentLoaded', init);
