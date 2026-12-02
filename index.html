@@ -925,38 +925,109 @@
         }, 3000);
       }
 
+      const IDB_NAME = 'hk_artwork_grading_idb_v1';
+      const IDB_STORE = 'teacher_records';
+      let idbPromise = null;
+
+      function openGradingDB() {
+        if (idbPromise) return idbPromise;
+        idbPromise = new Promise((resolve, reject) => {
+          if (!window.indexedDB) {
+            reject(new Error('IndexedDB unavailable'));
+            return;
+          }
+          const req = window.indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE, { keyPath: 'storageKey' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error || new Error('IndexedDB open error'));
+        });
+        return idbPromise;
+      }
+
+      async function idbPut(record) {
+        const db = await openGradingDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(record);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function idbGet(storageKey) {
+        const db = await openGradingDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(storageKey);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
       function getTeacherStorageKey() {
         const email = (state.user && state.user.email) ? state.user.email.toLowerCase().trim() : 'guest';
         return `${STORAGE_PREFIX}${email}`;
       }
 
       function saveToStorage() {
-        if (!state.user) return;
-        try {
-          const payload = {
-            email: state.user.email,
-            name: state.user.name,
-            updatedAt: new Date().toISOString(),
-            projects: state.projects,
-            activeProjectId: state.activeProjectId
-          };
-          localStorage.setItem(getTeacherStorageKey(), JSON.stringify(payload));
-        } catch (err) {
-          // Storage quota exceeded - keep in memory
-        }
+        if (!state.user) return Promise.resolve(false);
+        const key = getTeacherStorageKey();
+        const payload = {
+          storageKey: key,
+          email: state.user.email,
+          name: state.user.name,
+          updatedAt: new Date().toISOString(),
+          projects: state.projects,
+          activeProjectId: state.activeProjectId
+        };
+        // Primary: IndexedDB (supports hundreds of MB of student artwork photos)
+        return idbPut(payload).then(() => {
+          // Also save lightweight metadata timestamp in localStorage if small enough
+          try {
+            localStorage.setItem(key + '_meta', JSON.stringify({ updatedAt: payload.updatedAt, count: Object.keys(state.projects).length }));
+          } catch (e) {}
+          return true;
+        }).catch(() => {
+          // Fallback: try localStorage
+          try {
+            localStorage.setItem(key, JSON.stringify(payload));
+            return true;
+          } catch (err) {
+            showToast('圖片容量過大導致本機儲存空間不足，請按「匯出備份」保存紀錄', 'error');
+            return false;
+          }
+        });
       }
 
-      function loadFromStorage() {
+      async function loadFromStorage() {
         state.projects = {};
         state.activeProjectId = null;
         if (!state.user) return false;
+        const key = getTeacherStorageKey();
+        // 1. Try IndexedDB first
         try {
-          const raw = localStorage.getItem(getTeacherStorageKey());
+          const rec = await idbGet(key);
+          if (rec && rec.projects && Object.keys(rec.projects).length > 0) {
+            state.projects = rec.projects;
+            state.activeProjectId = rec.activeProjectId || Object.keys(rec.projects)[0];
+            return true;
+          }
+        } catch (err) {}
+        // 2. Fallback to legacy localStorage if present
+        try {
+          const raw = localStorage.getItem(key);
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && parsed.projects && Object.keys(parsed.projects).length > 0) {
               state.projects = parsed.projects;
               state.activeProjectId = parsed.activeProjectId || Object.keys(parsed.projects)[0];
+              // Migrate into IndexedDB for future large photo saves
+              saveToStorage();
               return true;
             }
           }
@@ -1194,14 +1265,14 @@
         }
       }
 
-      function completeTeacherLogin(userObj) {
+      async function completeTeacherLogin(userObj) {
         state.user = userObj;
         state.draftRubric = null;
         state.draftStudents = [];
         state.exportSelectedIds = [];
         state.activeStudentId = null;
 
-        const hadSaved = loadFromStorage();
+        const hadSaved = await loadFromStorage();
         if (!hadSaved && userObj.mode === 'demo' && userObj.email === 'chan@school.edu.hk') {
           createDemoProject();
         }
@@ -1227,8 +1298,8 @@
         }
       }
 
-      function logoutTeacher() {
-        saveToStorage();
+      async function logoutTeacher() {
+        await saveToStorage();
         state.user = null;
         state.projects = {};
         state.activeProjectId = null;
@@ -1633,6 +1704,38 @@
         reader.readAsArrayBuffer(file);
       }
 
+      // Compress oversized student artwork photo to max 1600px JPEG for reliable high-capacity IndexedDB storage
+      function compressImageDataUrl(dataUrl, maxDim = 1600, quality = 0.85) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w <= maxDim && h <= maxDim && dataUrl.length < 450000) {
+              resolve(dataUrl);
+              return;
+            }
+            const scale = Math.min(1, maxDim / Math.max(w, h));
+            w = Math.round(w * scale);
+            h = Math.round(h * scale);
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            try {
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            } catch (e) {
+              resolve(dataUrl);
+            }
+          };
+          img.onerror = () => resolve(dataUrl);
+          img.src = dataUrl;
+        });
+      }
+
       // Read Local Artwork Images
       function readArtworkFiles(fileList, onDone) {
         const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
@@ -1644,14 +1747,15 @@
         let loaded = 0;
         files.forEach((file, idx) => {
           const reader = new FileReader();
-          reader.onload = (e) => {
+          reader.onload = async (e) => {
+            const compressedSrc = await compressImageDataUrl(e.target.result);
             const meta = parseFilenameMetadata(file.name, idx + 1);
             results.push({
               id: `stu_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
               studentNo: meta.studentNo,
               name: meta.name,
               imageName: file.name,
-              imageSrc: e.target.result,
+              imageSrc: compressedSrc,
               status: 'pending',
               selections: {},
               extraComment: '',
